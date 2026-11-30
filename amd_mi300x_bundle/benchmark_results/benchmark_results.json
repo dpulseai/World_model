@@ -1,0 +1,43 @@
+{
+  "base_model": {
+    "model_name": "Base Qwen2.5-7B-Instruct",
+    "total_samples": 25,
+    "parse_success": 23,
+    "zero_shot_passed": 0,
+    "retry_passed": 0,
+    "total_violations_seen": 252,
+    "violations_by_rule": {
+      "room_bounds": 67,
+      "pairwise_collision": 94,
+      "door_swing": 0,
+      "window_overlap": 0,
+      "walkway_clearance": 22,
+      "wall_anchor": 46,
+      "height_bounds": 23
+    },
+    "total_time_seconds": 531.4718450139999
+  },
+  "fine_tuned_model": {
+    "model_name": "Fine-Tuned MI300X (Infinigen LoRA)",
+    "total_samples": 25,
+    "parse_success": 25,
+    "zero_shot_passed": 2,
+    "retry_passed": 5,
+    "total_violations_seen": 50,
+    "violations_by_rule": {
+      "room_bounds": 19,
+      "pairwise_collision": 21,
+      "door_swing": 0,
+      "window_overlap": 0,
+      "walkway_clearance": 3,
+      "wall_anchor": 7,
+      "height_bounds": 0
+    },
+    "total_time_seconds": 941.143052507995
+  },
+  "comparison": {
+    "zero_shot_improvement_pct": 8.0,
+    "retry_pass_rate_gain_pct": 20.0,
+    "collision_reduction_pct": 77.66
+  }
+}

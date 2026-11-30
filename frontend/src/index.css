@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --atlas-bg: #f6f7f9;
+  --atlas-sidebar: #ffffff;
+  --atlas-surface: #ffffff;
+  --atlas-surface-hover: #f1f3f6;
+  --atlas-card: #f9fafb;
+  --atlas-border: #e4e7ec;
+  --atlas-border-strong: #d0d5dd;
+  --atlas-text: #101828;
+  --atlas-muted: #667085;
+  --atlas-subtle: #98a2b3;
+  color-scheme: light;
+}
+
+html.dark {
+  --atlas-bg: #0c0d10;
+  --atlas-sidebar: #111216;
+  --atlas-surface: #16171c;
+  --atlas-surface-hover: #1e2028;
+  --atlas-card: #1a1b21;
+  --atlas-border: #252730;
+  --atlas-border-strong: #343746;
+  --atlas-text: #f3f4f6;
+  --atlas-muted: #9ca3af;
+  --atlas-subtle: #6b7280;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--atlas-bg);
+  color: var(--atlas-text);
+  overflow: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Dotted card pattern like Atlas session placeholders */
+.atlas-dot-grid {
+  background-image: radial-gradient(var(--atlas-border-strong) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--atlas-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--atlas-muted);
+}

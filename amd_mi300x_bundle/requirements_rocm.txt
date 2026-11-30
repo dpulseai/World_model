@@ -1,0 +1,30 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# AMD Instinct MI300X (192GB VRAM, ROCm 6.x) Training Requirements
+# ═══════════════════════════════════════════════════════════════════════════════
+# STRICT REQUIREMENTS FOR ROCm:
+#   - NO bitsandbytes (Not required with 192GB VRAM; avoids ROCm compilation failures)
+#   - NO unsloth (Unsloth contains CUDA-specific PTX/Triton kernels incompatible with ROCm)
+#   - Uses native PyTorch bfloat16 with Hugging Face transformers + peft + trl
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Core Deep Learning (ROCm-compatible PyTorch is pre-installed in MI300X container)
+# If installing manually: pip install --pre torch --index-url https://download.pytorch.org/whl/rocm6.0
+transformers>=4.44.0
+peft>=0.12.0
+trl>=0.9.6
+accelerate>=0.33.0
+datasets>=2.20.0
+huggingface_hub>=0.24.0
+
+# Deterministic Geometry Verifier & Math
+shapely>=2.0.0
+trimesh>=4.0.0
+numpy>=2.0.0
+scipy>=1.11.0
+pydantic>=2.7.0
+
+# Telemetry, Benchmarking & Visualization
+tqdm>=4.66.0
+tabulate>=0.9.0
+matplotlib>=3.8.0
+ipywidgets>=8.1.0

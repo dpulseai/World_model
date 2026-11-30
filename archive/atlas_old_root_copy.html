@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Studio • Omni-Modal 3D Interior World Platform</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      background: #090b0f;
+      color: #f3f4f6;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle World Labs perspective grid background for Launcher */
+    .launcher {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 40px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(16, 185, 129, 0.08), transparent 55%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      overflow-y: auto;
+    }
+
+    .launcher-center {
+      max-width: 780px;
+      width: 100%;
+      margin: 40px auto 20px;
+      text-align: center;
+    }
+    .launcher-center h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+      color: #f9fafb;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-pill {
+      background: #141821;
+      border: 1px solid #262d3d;
+      color: #9ca3af;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-pill:hover { color: #fff; border-color: #3f4961; }
+    .mode-pill.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    /* Atlas-style glowing prompt card */
+    .prompt-card {
+      background: rgba(16, 19, 26, 0.92);
+      border: 1.5px solid #10b981;
+      box-shadow: 0 0 36px rgba(16, 185, 129, 0.15);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+    }
+    .prompt-top {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+    .upload-box {
+      width: 120px;
+      height: 92px;
+      border: 1px dashed #374151;
+      border-radius: 10px;
+      background: #141820;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .upload-box:hover { border-color: #10b981; color: #fff; }
+    .upload-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    .prompt-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f3f4f6;
+      font-size: 1rem;
+      resize: none;
+      font-family: inherit;
+      padding: 6px 4px;
+    }
+    .prompt-input::placeholder { color: #6b7280; }
+
+    .prompt-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #1f2430;
+    }
+    .select-dark {
+      background: #161a23;
+      border: 1px solid #2b3245;
+      color: #e5e7eb;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+    .build-btn {
+      background: #10b981;
+      border: none;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .build-btn:hover { background: #34d399; transform: translateY(-1px); }
+    .build-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Sessions strip */
+    .sessions-section {
+      max-width: 1180px;
+      width: 100%;
+      margin: 10px auto 0;
+    }
+    .sessions-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .session-card {
+      background: #13161f;
+      border: 1px solid #232836;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .session-card:hover { border-color: #10b981; transform: translateY(-2px); }
+    .session-card img { width: 100%; height: 110px; object-fit: cover; display: block; background: #0b0d12; }
+    .session-info { padding: 8px 10px; }
+    .session-title { font-size: 0.78rem; font-weight: 600; color: #f3f4f6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-meta { font-size: 0.68rem; color: #9ca3af; margin-top: 3px; }
+
+    /* 3D Viewport Workspace */
+    .workspace {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .topbar {
+      height: 48px;
+      background: #11141c;
+      border-bottom: 1px solid #232836;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 8px;
+    }
+    .tb-group { display: flex; align-items: center; gap: 7px; }
+    .tb-btn {
+      background: #1a1f2b;
+      border: 1px solid #2b3245;
+      color: #d1d5db;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: #252c3d; color: #fff; }
+    .tb-btn.active { background: #4f46e5; border-color: #6366f1; color: #fff; }
+    .tb-btn.green { background: #10b981; border-color: #10b981; color: #052e16; }
+
+    .stage { position: relative; flex: 1; background: #080a0f; overflow: hidden; }
+    #canvasHost { width: 100%; height: 100%; }
+
+    .hud-chip {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: rgba(17, 20, 28, 0.86);
+      border: 1px solid #2b3245;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+
+    .filmstrip {
+      height: 122px;
+      background: #11141c;
+      border-top: 1px solid #232836;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .filmstrip-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: #9ca3af; }
+    .frames-row { display: flex; gap: 10px; overflow-x: auto; }
+    .frame-card {
+      flex: 0 0 140px;
+      height: 78px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #262c3a;
+      cursor: pointer;
+      position: relative;
+    }
+    .frame-card.active { border-color: #10b981; }
+    .frame-card img { width: 100%; height: 100%; object-fit: cover; }
+    .frame-lbl {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.88));
+      padding: 8px 6px 3px; font-size: 0.66rem; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. ATLAS HOME LAUNCHER -->
+  <div class="launcher" id="launcherView">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:8px;">
+        <span>🌐 Interior Atlas Studio</span>
+        <span style="font-size:0.72rem; background:rgba(16,185,129,0.15); color:#34d399; padding:2px 8px; border-radius:999px; border:1px solid rgba(52,211,153,0.3);">MI300X + Qwen2.5-7B Backend</span>
+      </div>
+      <div style="font-size:0.76rem; color:#9ca3af;">API: <span id="apiStatus">Checking...</span></div>
+    </div>
+
+    <div class="launcher-center">
+      <h1>What do you want to build?</h1>
+
+      <div class="mode-pills" id="modePills">
+        <button class="mode-pill active" data-mode="plan_2d_prompt" onclick="selectMode('plan_2d_prompt')">📐 2D Plan → 3D World</button>
+        <button class="mode-pill" data-mode="image_prompt" onclick="selectMode('image_prompt')">🖼️ Image + Prompt</button>
+        <button class="mode-pill" data-mode="panorama_prompt" onclick="selectMode('panorama_prompt')">🌐 Panorama + Prompt</button>
+        <button class="mode-pill" data-mode="video_prompt" onclick="selectMode('video_prompt')">🎥 Video + Prompt</button>
+        <button class="mode-pill" data-mode="text_only" onclick="selectMode('text_only')">📝 Text → World</button>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-top">
+          <label class="upload-box" id="uploadBox">
+            <input type="file" id="fileInput" style="display:none;" onchange="handleFileSelect(event)" />
+            <img id="uploadPreview" alt="preview" />
+            <span id="uploadIcon" style="font-size:1.3rem;">⬆️</span>
+            <span id="uploadLabel">Upload 2D Plan</span>
+          </label>
+          <textarea class="prompt-input" id="promptInput" rows="3" placeholder="Describe your 3D world & customizable interior (e.g., Modern Luxury 2BHK apartment with warm oak parquet and sunlit living room)..."></textarea>
+        </div>
+
+        <div class="prompt-bottom">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.75rem; color:#9ca3af;">Interior Style:</span>
+            <select class="select-dark" id="styleSelect">
+              <option value="modern_luxury">Modern Luxury</option>
+              <option value="japandi">Japandi Zen</option>
+              <option value="scandinavian">Scandinavian Light</option>
+              <option value="industrial">Industrial Loft</option>
+              <option value="budget_3bhk">Contemporary 3BHK</option>
+            </select>
+          </div>
+          <button class="build-btn" id="btnBuild" onclick="buildWorld()">Build World ↑</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sessions-section">
+      <div class="sessions-head">
+        <span>🗂️ World Sessions</span>
+        <span id="sessionCount" style="font-size:0.75rem; color:#9ca3af;">Loading...</span>
+      </div>
+      <div class="sessions-grid" id="sessionsGrid"></div>
+    </div>
+  </div>
+
+  <!-- 2. LIVE 3D WORLD VIEWPORT -->
+  <div class="workspace" id="workspaceView">
+    <div class="topbar">
+      <div class="tb-group">
+        <button class="tb-btn" onclick="backToLauncher()">← Sessions</button>
+        <span id="wsTitle" style="font-weight:700; font-size:0.85rem;">-</span>
+      </div>
+
+      <div class="tb-group">
+        <select class="select-dark" id="wsStyleSelect">
+          <option value="modern_luxury">Modern Luxury</option>
+          <option value="japandi">Japandi Zen</option>
+          <option value="scandinavian">Scandinavian Light</option>
+          <option value="industrial">Industrial Loft</option>
+          <option value="budget_3bhk">Contemporary 3BHK</option>
+        </select>
+        <button class="tb-btn green" id="btnCustomize" onclick="customizeInterior()">✨ Customize Interior</button>
+        <button class="tb-btn active" id="btnOrbit" onclick="setNav('orbit')">Orbit</button>
+        <button class="tb-btn" id="btnWalk" onclick="setNav('walk')">Walk (WASD)</button>
+        <button class="tb-btn active" id="btnCams" onclick="toggleCams()">Cameras</button>
+        <button class="tb-btn" id="btnMesh" onclick="toggleMesh()">3D Mesh</button>
+        <button class="tb-btn" onclick="exportFlythrough()">🎬 Flythrough GIF</button>
+        <button class="tb-btn" onclick="exportZip()">⬇ Export .zip</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div id="canvasHost"></div>
+      <div class="hud-chip" id="hudChip">Points: 0 • Orbit Mode</div>
+    </div>
+
+    <div class="filmstrip">
+      <div class="filmstrip-meta">
+        <div><strong>Spatial Context</strong> <span id="lblFrameCount">1 of 1</span> • <span id="lblActiveRoom">-</span></div>
+        <div>Click any frame to fly inside that room</div>
+      </div>
+      <div class="frames-row" id="framesRow"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.port === '5173' ? 'http://localhost:8000' : '';
+    let selectedMode = 'plan_2d_prompt';
+    let selectedFile = null;
+    let activeSessionId = null;
+
+    // Three.js state
+    let scene, camera, renderer, orbit, pointsMat;
+    let worldGroup = new THREE.Group();
+    let frustumGroup = new THREE.Group();
+    let archGroup = new THREE.Group();
+    let navMode = 'orbit', showCams = true, showMesh = false;
+    let keys = {}, isDragging = false, prevX = 0, prevY = 0, yaw = 0, pitch = 0;
+
+    async function initApp() {
+      try {
+        const h = await fetch(`${API_BASE}/health`);
+        document.getElementById('apiStatus').textContent = h.ok ? 'Connected (FastAPI)' : 'Offline';
+        document.getElementById('apiStatus').style.color = h.ok ? '#34d399' : '#f87171';
+      } catch {
+        document.getElementById('apiStatus').textContent = 'Offline (Start backend on :8000)';
+        document.getElementById('apiStatus').style.color = '#f87171';
+      }
+      await loadSessions();
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.querySelectorAll('.mode-pill').forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
+      const labels = {
+        plan_2d_prompt: 'Upload 2D Plan',
+        image_prompt: 'Upload Image',
+        panorama_prompt: 'Upload 360° Pano',
+        video_prompt: 'Upload Video',
+        text_only: 'Optional Ref',
+      };
+      document.getElementById('uploadLabel').textContent = labels[mode] || 'Upload';
+    }
+
+    function handleFileSelect(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      selectedFile = f;
+      document.getElementById('uploadLabel').textContent = f.name.slice(0, 14);
+      if (f.type.startsWith('image/')) {
+        const img = document.getElementById('uploadPreview');
+        img.src = URL.createObjectURL(f);
+        img.style.display = 'block';
+        document.getElementById('uploadIcon').style.display = 'none';
+      }
+    }
+
+    async function loadSessions() {
+      try {
+        const res = await fetch(`${API_BASE}/api/worlds`);
+        const data = await res.json();
+        const grid = document.getElementById('sessionsGrid');
+        grid.innerHTML = '';
+        document.getElementById('sessionCount').textContent = `${data.sessions.length} worlds`;
+        data.sessions.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'session-card';
+          card.onclick = () => openSession(s.session_id);
+          card.innerHTML = `
+            <img src="${s.thumb || ''}" alt="${s.title}" />
+            <div class="session-info">
+              <div class="session-title">${s.title}</div>
+              <div class="session-meta">${s.mode} • ${s.num_frames} views • ${s.num_rooms || 1} zones</div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function buildWorld() {
+      const btn = document.getElementById('btnBuild');
+      btn.disabled = true;
+      btn.textContent = 'Generating World...';
+      try {
+        const fd = new FormData();
+        fd.append('mode', selectedMode);
+        fd.append('prompt', document.getElementById('promptInput').value);
+        fd.append('style_preset', document.getElementById('styleSelect').value);
+        if (selectedFile) fd.append('file', selectedFile);
+
+        const res = await fetch(`${API_BASE}/api/worlds/generate`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.metadata) {
+          await loadSessions();
+          renderWorldWorkspace(data);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Build World ↑';
+      }
+    }
+
+    async function openSession(sid) {
+      const res = await fetch(`${API_BASE}/api/worlds/${sid}`);
+      const data = await res.json();
+      renderWorldWorkspace(data);
+    }
+
+    async function customizeInterior() {
+      if (!activeSessionId) return;
+      const btn = document.getElementById('btnCustomize');
+      btn.textContent = 'Applying...';
+      btn.disabled = true;
+      try {
+        const fd = new FormData();
+        fd.append('style_preset', document.getElementById('wsStyleSelect').value);
+        const res = await fetch(`${API_BASE}/api/worlds/${activeSessionId}/customize`, { method: 'POST', body: fd });
+        const data = await res.json();
+        renderWorldWorkspace(data);
+      } finally {
+        btn.textContent = '✨ Customize Interior';
+        btn.disabled = false;
+      }
+    }
+
+    function exportZip() {
+      if (activeSessionId) window.open(`${API_BASE}/api/worlds/${activeSessionId}/export`, '_blank');
+    }
+    function exportFlythrough() {
+      if (activeSessionId) window.open(`${API_BASE}/api/worlds/${activeSessionId}/flythrough.gif`, '_blank');
+    }
+
+    function backToLauncher() {
+      document.getElementById('workspaceView').style.display = 'none';
+      document.getElementById('launcherView').style.display = 'flex';
+      loadSessions();
+    }
+
+    function initThreeIfNeeded() {
+      if (renderer) return;
+      const host = document.getElementById('canvasHost');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x080a0f);
+      scene.add(new THREE.GridHelper(30, 30, 0x262d3d, 0x161a24));
+      scene.add(worldGroup);
+      scene.add(frustumGroup);
+      scene.add(archGroup);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+      camera = new THREE.PerspectiveCamera(64, host.clientWidth / host.clientHeight, 0.05, 120);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(host.clientWidth, host.clientHeight);
+      host.appendChild(renderer.domElement);
+
+      orbit = new THREE.OrbitControls(camera, renderer.domElement);
+      orbit.enableDamping = true;
+
+      window.addEventListener('keydown', e => keys[e.code] = true);
+      window.addEventListener('keyup', e => keys[e.code] = false);
+      host.addEventListener('mousedown', e => { if (navMode === 'walk') { isDragging = true; prevX = e.clientX; prevY = e.clientY; }});
+      window.addEventListener('mouseup', () => isDragging = false);
+      window.addEventListener('mousemove', e => {
+        if (navMode === 'walk' && isDragging) {
+          yaw -= (e.clientX - prevX) * 0.003;
+          pitch = Math.max(-1.2, Math.min(1.2, pitch - (e.clientY - prevY) * 0.003));
+          prevX = e.clientX; prevY = e.clientY;
+        }
+      });
+      window.addEventListener('resize', () => {
+        camera.aspect = host.clientWidth / host.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(host.clientWidth, host.clientHeight);
+      });
+
+      (function animate() {
+        requestAnimationFrame(animate);
+        if (navMode === 'walk') {
+          const spd = 0.06;
+          const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+          if (keys['KeyW'] || keys['ArrowUp']) camera.position.addScaledVector(fwd, spd);
+          if (keys['KeyS'] || keys['ArrowDown']) camera.position.addScaledVector(fwd, -spd);
+          if (keys['KeyA'] || keys['ArrowLeft']) camera.position.addScaledVector(right, -spd);
+          if (keys['KeyD'] || keys['ArrowRight']) camera.position.addScaledVector(right, spd);
+          camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+        } else {
+          orbit.update();
+        }
+        renderer.render(scene, camera);
+      })();
+    }
+
+    function renderWorldWorkspace(data) {
+      activeSessionId = data.metadata.session_id;
+      document.getElementById('launcherView').style.display = 'none';
+      document.getElementById('workspaceView').style.display = 'flex';
+      document.getElementById('wsTitle').textContent = data.metadata.title;
+      document.getElementById('wsStyleSelect').value = data.metadata.style_preset || 'modern_luxury';
+
+      initThreeIfNeeded();
+      const host = document.getElementById('canvasHost');
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+
+      const w = data.world;
+      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+      while (frustumGroup.children.length) frustumGroup.remove(frustumGroup.children[0]);
+      while (archGroup.children.length) archGroup.remove(archGroup.children[0]);
+
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(w.positions);
+      const col = new Float32Array(w.colors.length);
+      for (let i = 0; i < w.colors.length; i++) col[i] = w.colors[i] / 255.0;
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      pointsMat = new THREE.PointsMaterial({ size: 0.045, vertexColors: true });
+      worldGroup.add(new THREE.Points(geo, pointsMat));
+
+      w.frames.forEach(fr => {
+        const fg = new THREE.Group();
+        const p = fr.extrinsics.position, q = fr.extrinsics.quaternion;
+        fg.position.set(p[0], p[1], p[2]);
+        fg.quaternion.set(q[0], q[1], q[2], q[3]);
+        const pts = [0,0,0,-0.22,0.12,-0.32, 0,0,0,0.22,0.12,-0.32, 0,0,0,0.22,-0.12,-0.32, 0,0,0,-0.22,-0.12,-0.32];
+        const fGeo = new THREE.BufferGeometry();
+        fGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        fg.add(new THREE.LineSegments(fGeo, new THREE.LineBasicMaterial({ color: 0x10b981 })));
+        frustumGroup.add(fg);
+      });
+      frustumGroup.visible = showCams;
+
+      if (w.rooms) {
+        w.rooms.forEach(rm => {
+          rm.furniture.forEach(item => {
+            const box = new THREE.Mesh(
+              new THREE.BoxGeometry(item.width, item.height, item.depth),
+              new THREE.MeshStandardMaterial({ color: 0x10b981, transparent: true, opacity: 0.35 })
+            );
+            box.position.set(item.x, item.y + item.height / 2, item.z);
+            box.rotation.y = THREE.MathUtils.degToRad(-item.yaw_deg);
+            archGroup.add(box);
+          });
+        });
+      }
+      archGroup.visible = showMesh;
+
+      const row = document.getElementById('framesRow');
+      row.innerHTML = '';
+      w.frames.forEach((fr, idx) => {
+        const c = document.createElement('div');
+        c.className = 'frame-card' + (idx === 0 ? ' active' : '');
+        c.onclick = () => focusFrame(w, idx);
+        c.innerHTML = `<img src="${fr.thumb}" /><div class="frame-lbl">${idx+1}. ${fr.roomName}</div>`;
+        row.appendChild(c);
+      });
+      document.getElementById('hudChip').textContent = `Points: ${w.numPoints.toLocaleString()} • ${data.metadata.style_label}`;
+      focusFrame(w, 0);
+    }
+
+    function focusFrame(w, idx) {
+      const fr = w.frames[idx];
+      if (!fr) return;
+      document.querySelectorAll('.frame-card').forEach((el, i) => el.classList.toggle('active', i === idx));
+      document.getElementById('lblFrameCount').textContent = `${idx+1} of ${w.frames.length}`;
+      document.getElementById('lblActiveRoom').textContent = fr.roomName;
+      const p = fr.extrinsics.position, q = fr.extrinsics.quaternion;
+      const quat = new THREE.Quaternion(q[0], q[1], q[2], q[3]);
+      const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
+      camera.position.set(p[0], p[1], p[2]);
+      orbit.target.set(p[0] + fwd.x * 2.5, p[1] + fwd.y * 2.5, p[2] + fwd.z * 2.5);
+      orbit.update();
+    }
+
+    function setNav(m) {
+      navMode = m;
+      document.getElementById('btnOrbit').classList.toggle('active', m === 'orbit');
+      document.getElementById('btnWalk').classList.toggle('active', m === 'walk');
+      orbit.enabled = (m === 'orbit');
+      if (m === 'walk') {
+        const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+        yaw = e.y; pitch = e.x;
+      }
+    }
+    function toggleCams() { showCams = !showCams; frustumGroup.visible = showCams; document.getElementById('btnCams').classList.toggle('active', showCams); }
+    function toggleMesh() { showMesh = !showMesh; archGroup.visible = showMesh; document.getElementById('btnMesh').classList.toggle('active', showMesh); }
+
+    initApp();
+  </script>
+</body>
+</html>

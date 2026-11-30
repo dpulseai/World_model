@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Node / frontend build
+frontend/node_modules/
+frontend/dist/
+
+# Large / generated outputs
+data/worlds/
+data/*.zip
+data/world_studio.html
+data/pdf_preview.html
+data/apartment_viewer.html
+data/debug_inspect/
+data/interior_studio.db
+artifacts/
+exports/
+assets/reference/chisel/
+*.glb
+*.gif
+*.npy
+
+# Secrets / weights
+.env*
+*.safetensors
+*.bin
+*.ckpt

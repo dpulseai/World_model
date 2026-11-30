@@ -1,0 +1,143 @@
+{
+  "verifier_non_circularity": {
+    "trials": 200,
+    "raw_pre_filter_pass_rate": 0.035,
+    "raw_rejection_rate": 0.965,
+    "post_repair_pass_rate": 0.825,
+    "avg_retries_on_failure": 1.85,
+    "pre_filter_violation_breakdown": {
+      "room_bounds": 173,
+      "wall_anchor": 185,
+      "pairwise_collision": 65,
+      "window_overlap": 32
+    },
+    "held_out_functional_checks": {
+      "room_walkability": [
+        {
+          "room": "Entry Hall",
+          "free_floor_ratio": 0.948,
+          "walkable_ok": true
+        },
+        {
+          "room": "Kitchen",
+          "free_floor_ratio": 0.876,
+          "walkable_ok": true
+        },
+        {
+          "room": "Dining Room",
+          "free_floor_ratio": 0.884,
+          "walkable_ok": true
+        },
+        {
+          "room": "Living Room",
+          "free_floor_ratio": 0.72,
+          "walkable_ok": true
+        },
+        {
+          "room": "Office",
+          "free_floor_ratio": 0.793,
+          "walkable_ok": true
+        }
+      ],
+      "living_sofa_coffee_table_dist_m": 1.05,
+      "living_grouping_ok": true,
+      "office_desk_chair_dist_m": 0.9,
+      "office_ergonomics_ok": true
+    }
+  },
+  "floor_plan_fidelity": {
+    "scale_note": "Derived from 2D floor plan proportions & stated square-footage annotations (not monocular depth calibration).",
+    "per_room_area_fidelity": [
+      {
+        "room": "Entry Hall",
+        "plan_gt_m2": 11.48,
+        "modeled_m2": 12.24,
+        "area_error_pct": 6.66
+      },
+      {
+        "room": "Kitchen",
+        "plan_gt_m2": 23.39,
+        "modeled_m2": 23.04,
+        "area_error_pct": 1.51
+      },
+      {
+        "room": "Dining Room",
+        "plan_gt_m2": 22.96,
+        "modeled_m2": 22.75,
+        "area_error_pct": 0.93
+      },
+      {
+        "room": "Living Room",
+        "plan_gt_m2": 17.44,
+        "modeled_m2": 17.5,
+        "area_error_pct": 0.32
+      },
+      {
+        "room": "Office",
+        "plan_gt_m2": 10.06,
+        "modeled_m2": 10.25,
+        "area_error_pct": 1.85
+      }
+    ],
+    "mean_area_error_pct": 2.26,
+    "adjacency_recall": 1.0
+  },
+  "render_integrity_and_consistency": {
+    "session_id": "apartment_demo_default",
+    "mean_legacy_window_void_pct": 0.14,
+    "mean_proxy_void_pct": 0.0,
+    "intermediate_flythrough_void_pct": 0.0,
+    "cross_view_hist_cosine_raw": 0.6854,
+    "cross_view_hist_cosine_proxy_baked": 0.8217,
+    "per_camera_voids": [
+      {
+        "frame_id": "01-entry_look_in",
+        "room": "Entry Hall",
+        "legacy_depth_cutoff_void_pct": 1.15,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "02-kitchen_island",
+        "room": "Kitchen",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "03-kitchen_to_dining",
+        "room": "Kitchen \u2192 Dining",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "04-dining_panoramic",
+        "room": "Dining Room",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "05-dining_to_living",
+        "room": "Dining \u2192 Living",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "06-living_wide",
+        "room": "Living Room",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "07-living_sofa_view",
+        "room": "Living Lounge",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      },
+      {
+        "frame_id": "08-office_workspace",
+        "room": "Home Office",
+        "legacy_depth_cutoff_void_pct": 0.0,
+        "proxy_backdrop_void_pct": 0.0
+      }
+    ]
+  }
+}

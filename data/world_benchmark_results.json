@@ -1,0 +1,60 @@
+{
+  "hardware": "AMD Instinct MI300X VF (192GB HBM3 VRAM, ROCm bfloat16)",
+  "architecture": "Composable Multi-Model World Pipeline (Qwen2.5-7B-MI300X + Shapely Verifier + Metric Raycast + SDXL-Turbo/FLUX)",
+  "mi300x_inference_metrics": {
+    "sdxl_turbo_throughput_it_s": 16.63,
+    "per_frame_neural_latency_s": 0.06,
+    "warmup_first_frame_s": 8.34,
+    "total_8_frame_world_generation_s": 9.1
+  },
+  "evaluations": {
+    "our_full_apartment_mi300x": {
+      "scene_id": "apartment_world_mi300x",
+      "title": "MI300X Photorealistic Full-Apartment World",
+      "num_frames": 8,
+      "resolution": "1280x720",
+      "num_rooms": 5,
+      "verified_rooms": 5,
+      "total_furniture_items": 12,
+      "geometric_violations": 0,
+      "point_cloud_vertices_stride2": 500000,
+      "world_span_xyz_m": [
+        24.08,
+        12.45,
+        30.01
+      ],
+      "world_footprint_m2": 722.67,
+      "world_volume_m3": 8999.51,
+      "mean_valid_depth_ratio": 100.0,
+      "depth_range_m": [
+        0.616,
+        12.0
+      ],
+      "mean_depth_m": 3.903
+    },
+    "world_labs_atlas_reference": {
+      "scene_id": "wsess_96df6f4f7ba548e28cfd8e8df39d2bfe",
+      "title": "viewfinder-2026-11-27-05-24-08",
+      "num_frames": 2,
+      "resolution": "1280x720",
+      "num_rooms": 0,
+      "verified_rooms": 0,
+      "total_furniture_items": 0,
+      "geometric_violations": 0,
+      "point_cloud_vertices_stride2": 459831,
+      "world_span_xyz_m": [
+        6.9,
+        2.86,
+        6.05
+      ],
+      "world_footprint_m2": 41.78,
+      "world_volume_m3": 119.47,
+      "mean_valid_depth_ratio": 100.0,
+      "depth_range_m": [
+        1.006,
+        8.148
+      ],
+      "mean_depth_m": 2.945
+    }
+  }
+}

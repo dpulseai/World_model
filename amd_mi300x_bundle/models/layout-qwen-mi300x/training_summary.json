@@ -1,0 +1,8 @@
+{
+  "base_model": "Qwen/Qwen2.5-7B-Instruct",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "epochs": 3,
+  "train_samples": 80,
+  "status": "completed"
+}
